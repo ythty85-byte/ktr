@@ -492,6 +492,15 @@ figcaption { font-size: 0.8em; color: var(--text-2); text-align: center; margin-
 }
 .admin-link-btn:hover { text-decoration: underline; }
 
+/* 관리자: 저장하지 않은 수정이 있는 페이지(사이드바 ●)와 저장 버튼의 함께 저장할 페이지 수 */
+.admin-active .sidebar-link.admin-has-draft::after {
+  content: "\25CF"; color: #f59e0b; font-size: 0.75em; margin-left: auto;
+}
+.admin-tb-count {
+  display: inline-block; min-width: 1.6em; padding: 0 5px; margin-left: 2px;
+  border-radius: 9px; background: #f59e0b; color: #fff; font-size: 0.85em; font-weight: 700; text-align: center;
+}
+
 /* ══════════════════════════════════════════════════
    관리자 툴바
 ══════════════════════════════════════════════════ */

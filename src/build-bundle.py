@@ -257,6 +257,9 @@ router_js = r"""
     var store = document.getElementById('sp-' + pageId);
     if (!store) { navigate(DEFAULT_PAGE); return; }
 
+    /* 관리자 모드: 지금 페이지의 저장 전 수정본을 보관 (돌아오면 다시 보여주고, 저장 때 함께 저장) */
+    if (typeof AdminMode !== 'undefined' && AdminMode.beforeLeave) AdminMode.beforeLeave();
+
     var initId = store.dataset.init;
     var title  = store.dataset.title;
 

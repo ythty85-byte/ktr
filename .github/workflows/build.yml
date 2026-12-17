@@ -43,7 +43,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add erp-rnd-web-guide.html
           if git diff --cached --quiet; then echo "번들 변경 없음"; exit 0; fi
-          git commit -m "번들 자동 빌드 — $(git log -1 --format=%s HEAD)"
+          subj="$(git log -1 --format=%s HEAD)"
+          git commit -m "번들 자동 빌드 — ${subj#번들 자동 빌드 — }"
           for i in 1 2 3; do
             git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
             sleep 5

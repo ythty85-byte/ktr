@@ -1016,7 +1016,13 @@ window.AdminMode = (() => {
   let _lastClickedBlock = null; // #content 내 마지막 클릭한 직속 자식 (블록 삽입 위치)
 
   function _key(id) { return `ktr-content-${id}`; }
-  window.addEventListener('beforeunload', e => { if (_saving) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', e => {
+    if (_saving) { e.preventDefault(); e.returnValue = ''; return; }
+    if (_discarding || !_isActive()) return;
+    _captureDraft();   // 새로고침에 대비해 지금 페이지 수정본도 보관
+    /* 번들에서 저장하지 않은 수정이 있으면 경고 (소스 모드는 페이지 이동이 곧 새 문서라 경고하지 않음) */
+    if (document.getElementById('spa-store') && _draftIds().length) { e.preventDefault(); e.returnValue = ''; }
+  });
 
   /* ── pageId → 소스 파일명 매핑 ── */
   function _pageIdToFileName(pageId) {
@@ -1055,6 +1061,127 @@ window.AdminMode = (() => {
     tmp.querySelectorAll('.admin-last-click').forEach(el => el.classList.remove('admin-last-click'));
     return tmp.innerHTML;
   }
+
+  /* ── 페이지를 옮겨도 수정 내용 유지 (저장 전 수정본 보관) ──
+   *  관리자 모드에서 다른 페이지로 옮기면 지금 페이지의 수정본을 보관했다가 돌아오면 다시 보여주고,
+   *  [💾 저장]을 누르면 수정한 페이지를 모두 저장한다.
+   *  보관 위치: 메모리 + sessionStorage(ktr-draft-<pageId>) — 새로고침에는 남고 탭을 닫으면 사라짐 */
+  const _DRAFT_PREFIX = 'ktr-draft-';
+  const _drafts = new Map();   // pageId → { html: 화면에 보이는 그대로, sha: 편집을 시작한 원본 확인값 }
+  let _entryHtml = null;       // 지금 페이지를 열었을 때의 내용 (수정 여부 비교 기준)
+  let _entryNorm = null;
+  let _entrySha = null;
+  let _discarding = false;     // 수정 버리고 새로고침할 때 — 보관·경고 생략
+
+  /* 수정 여부 비교용 — 저장할 때와 같이 정리하고, 확대 커서(initLightbox가 붙임)는 무시 */
+  function _normForCompare(html) {
+    const tmp = _inertDiv();
+    tmp.innerHTML = _cleanContentForSource(html);
+    tmp.querySelectorAll('img[style]').forEach(img => {
+      const s = img.getAttribute('style').replace(/cursor\s*:\s*zoom-in\s*;?/gi, '').trim();
+      s ? img.setAttribute('style', s) : img.removeAttribute('style');
+    });
+    return tmp.innerHTML;
+  }
+
+  function _pageLabel(pageId) {
+    const n = NAV.find(x => x.id === pageId);
+    return n ? n.label : _pageIdToFileName(pageId);
+  }
+
+  function _currentSha(pageId) {
+    let s = null;
+    try { s = localStorage.getItem('ktr-sha-' + pageId); } catch (e) {}
+    return s || _stashFor(pageId)?.dataset.sha || null;
+  }
+
+  /* sessionStorage 보관본은 이미지가 assets/ 경로라 번들 보관소의 인라인 이미지로 되돌림 */
+  function _inflateImages(html, srcEl) {
+    const map = {};
+    srcEl.querySelectorAll('img[data-src-asset]').forEach(i => { map[i.getAttribute('data-src-asset')] = i.getAttribute('src'); });
+    if (!Object.keys(map).length) return html;
+    const tmp = _inertDiv();
+    tmp.innerHTML = html;
+    tmp.querySelectorAll('img[src^="assets/"]').forEach(i => {
+      const p = i.getAttribute('src');
+      if (map[p]) { i.setAttribute('src', map[p]); i.setAttribute('data-src-asset', p); }
+    });
+    return tmp.innerHTML;
+  }
+
+  function _draftIds() {
+    const ids = new Set(_drafts.keys());
+    try {
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith(_DRAFT_PREFIX)) ids.add(k.slice(_DRAFT_PREFIX.length));
+      }
+    } catch (e) {}
+    return [...ids];
+  }
+
+  function _getDraft(pageId) {
+    if (_drafts.has(pageId)) return _drafts.get(pageId);
+    try {
+      const raw = sessionStorage.getItem(_DRAFT_PREFIX + pageId);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (!d || typeof d.html !== 'string') return null;
+      const stash = _stashFor(pageId);
+      const draft = { html: stash ? _inflateImages(d.html, stash) : d.html, sha: d.sha || null };
+      _drafts.set(pageId, draft);
+      return draft;
+    } catch (e) { return null; }
+  }
+
+  function _setDraft(pageId, html, sha) {
+    _drafts.set(pageId, { html, sha });
+    try {
+      sessionStorage.setItem(_DRAFT_PREFIX + pageId, JSON.stringify({ html: _cleanContentForSource(html), sha }));
+    } catch (e) {
+      console.warn('[수정본 보관] sessionStorage 용량 초과 — 이 탭 메모리에만 보관 (새로고침하면 사라짐)', e);
+    }
+  }
+
+  function _clearDraft(pageId) {
+    _drafts.delete(pageId);
+    try { sessionStorage.removeItem(_DRAFT_PREFIX + pageId); } catch (e) {}
+  }
+
+  /* 지금 페이지 수정본을 보관 (원래 내용과 같으면 보관본 삭제) */
+  function _captureDraft() {
+    if (!_isActive() || !_pageId || _entryHtml === null) return;
+    const c = document.getElementById('content');
+    if (!c) return;
+    const html = c.innerHTML;
+    if (_entryNorm === null) _entryNorm = _normForCompare(_entryHtml);
+    if (_normForCompare(html) === _entryNorm) { _clearDraft(_pageId); return; }
+    const prev = _getDraft(_pageId);
+    _setDraft(_pageId, html, prev ? prev.sha : _entrySha);
+  }
+
+  /* 사이드바 ● 표시와 저장 버튼 글자 갱신 */
+  function _updateDraftUI() {
+    const ids = _isActive() ? _draftIds() : [];
+    document.querySelectorAll('.sidebar-link.admin-has-draft').forEach(a => a.classList.remove('admin-has-draft'));
+    ids.forEach(pid => document.querySelector(`.sidebar-link[href="${_pageIdToFileName(pid)}"]`)?.classList.add('admin-has-draft'));
+    const btn = document.querySelector('.admin-tb-save');
+    if (btn && !_saving && !btn.dataset.busy) {
+      const others = ids.filter(id => id !== _pageId);
+      btn.innerHTML = others.length ? `💾 저장 <span class="admin-tb-count">+${others.length}</span>` : '💾 저장';
+      btn.title = others.length
+        ? `다른 페이지 ${others.length}개의 수정도 함께 저장합니다: ${others.map(_pageLabel).join(', ')}`
+        : '수정한 내용을 저장합니다';
+    }
+  }
+
+  /* 글자를 고치는 즉시 지금 페이지에 ● 표시 (실제 수정 여부는 페이지를 옮기거나 저장할 때 다시 판단) */
+  function _onEditInput() {
+    document.querySelector(`.sidebar-link[href="${_pageIdToFileName(_pageId)}"]`)?.classList.add('admin-has-draft');
+  }
+
+  /* 번들 라우터가 페이지를 바꾸기 직전에 호출 */
+  function beforeLeave() { _captureDraft(); }
 
   /* ── 소스 폴더 연결 (File System Access API) ── */
   async function connectSourceFolder() {
@@ -1284,12 +1411,11 @@ window.AdminMode = (() => {
     return new Promise(resolve => { _loginWaiter = resolve; showLoginModal(true); });
   }
 
-  async function _saveOnline(pageId, contentHtml, saverName) {
+  async function _saveOnline(pageId, contentHtml, saverName, draftSha) {
     const file = _pageIdToFileName(pageId);
     const collected = await _collectNewImages(_cleanContentForSource(contentHtml), pageId);
-    let baseSha = null;
-    try { baseSha = localStorage.getItem('ktr-sha-' + pageId); } catch (e) {}
-    if (!baseSha) baseSha = _stashFor(pageId)?.dataset.sha || null;
+    /* 충돌 확인 기준: 편집을 시작한 원본 (보관본에 기록) → 없으면 지금 원본 */
+    const baseSha = draftSha || _currentSha(pageId);
 
     let force = false;
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -1306,12 +1432,13 @@ window.AdminMode = (() => {
       }
       if (r.code === 'auth') {
         if (await _waitForLogin()) continue;
-        return { ok: false, online: true, err: '로그인하지 않아 저장하지 못했습니다.' };
+        return { ok: false, online: true, code: 'auth', err: '로그인하지 않아 저장하지 못했습니다.' };
       }
       if (r.code === 'conflict' && !force) {
-        if (!confirm('⚠️ 이 페이지는 내가 연 뒤에 다른 곳에서 먼저 수정·저장되었습니다.\n\n' +
+        if (!confirm(`⚠️ [${_pageLabel(pageId)}] 페이지는 내가 연 뒤에 다른 곳에서 먼저 수정·저장되었습니다.\n\n` +
                      '[확인] 지금 내용으로 덮어쓰기 (먼저 저장된 수정은 사라짐)\n' +
-                     '[취소] 저장하지 않음 — 편집 내용을 따로 복사해 두고 새로고침(Ctrl+F5) 후 다시 편집')) {
+                     '[취소] 저장하지 않음 — 내 수정은 보관됨. 먼저 저장된 내용을 보려면 내 수정을 따로 복사해 두고\n' +
+                     '        그 페이지에서 [↺ 초기화] 후 다시 편집')) {
           return { ok: false, online: true, err: '먼저 저장된 수정이 있어 저장을 취소했습니다.' };
         }
         force = true;
@@ -1493,14 +1620,27 @@ window.AdminMode = (() => {
       const bar = document.getElementById('admin-format-bar');
       if (bar) bar.classList.add('show');
     }, 0);
+    _updateDraftUI();
   }
 
   function exit() {
+    if (_saving) { alert('저장 중입니다. 저장이 끝난 뒤 나가 주세요.'); return; }
+    /* 저장하지 않은 수정이 있으면 확인 — 나가면 수정본을 버림 */
+    _captureDraft();
+    const ids = _draftIds();
+    if (ids.length && !confirm('저장하지 않은 수정이 있습니다: ' + ids.map(_pageLabel).join(', ') + '\n\n' +
+                               '[확인] 수정 내용을 버리고 관리자 모드 나가기\n' +
+                               '[취소] 돌아가서 [💾 저장] 하기')) return;
+    const curEdited = ids.includes(_pageId);
+    ids.forEach(_clearDraft);
     sessionStorage.removeItem('ktr-admin');
     sessionStorage.removeItem(_TOKEN_KEY);
     ['admin-toolbar','admin-format-bar','admin-insert-panel','admin-block-del'].forEach(id => document.getElementById(id)?.remove());
     _disableEditing();
     document.body.classList.remove('admin-active');
+    _updateDraftUI();
+    /* 지금 페이지의 버린 수정이 화면에 남지 않도록 다시 불러옴 */
+    if (curEdited) { _discarding = true; location.reload(); }
   }
 
   /* ── 상단 툴바 ── */
@@ -1511,7 +1651,7 @@ window.AdminMode = (() => {
     bar.innerHTML = `
       <div class="admin-toolbar-left">
         <span class="admin-badge">🔐 관리자 모드</span>
-        <span class="admin-hint">텍스트 클릭·드래그로 편집 · 블록 추가로 새 내용 삽입${_online() ? ' · 저장하면 1~2분 뒤 사이트에 반영' : ''}</span>
+        <span class="admin-hint">텍스트 클릭·드래그로 편집 · 여러 페이지를 고친 뒤 한 번에 저장(● 표시 페이지)${_online() ? ' · 1~2분 뒤 사이트에 반영' : ''}</span>
       </div>
       <div class="admin-toolbar-right">
         ${_online()
@@ -1536,6 +1676,7 @@ window.AdminMode = (() => {
     c.addEventListener('click', _trackLastClick);
     c.addEventListener('mouseover', _onBlockHover);
     c.addEventListener('mouseleave', _hideBlockDel);
+    c.addEventListener('input', _onEditInput);
     document.addEventListener('selectionchange', _onSelection);
   }
 
@@ -1548,6 +1689,7 @@ window.AdminMode = (() => {
     c.removeEventListener('click', _trackLastClick);
     c.removeEventListener('mouseover', _onBlockHover);
     c.removeEventListener('mouseleave', _hideBlockDel);
+    c.removeEventListener('input', _onEditInput);
     document.removeEventListener('selectionchange', _onSelection);
     _lastClickedBlock = null;
   }
@@ -2013,136 +2155,136 @@ window.AdminMode = (() => {
     if (!c) { console.warn('[save] #content 없음'); return; }
     if (_saving) return;
 
-    /* 온라인 저장은 저장자 이름부터 받음 (취소하면 저장 안 함) */
+    /* 지금 페이지 수정본까지 보관한 뒤, 수정한 페이지를 모두 저장 (지금 페이지 먼저) */
+    _captureDraft();
+    const curPid = _pageId;   // 저장 시작 시점의 페이지 고정 — await 뒤에 _pageId를 다시 읽지 않음
+    const pids = _draftIds().sort((a, b) => (a === curPid ? -1 : b === curPid ? 1 : 0));
+
+    const btn = document.querySelector('.admin-tb-save');
+    const origBtnBg = btn ? btn.style.background : '';
+    const flash = (label, bg, ms) => {
+      if (!btn) return;
+      btn.dataset.busy = '1'; btn.innerHTML = label; btn.style.background = bg;
+      setTimeout(() => { delete btn.dataset.busy; btn.style.background = origBtnBg; _updateDraftUI(); }, ms || 4000);
+    };
+    if (!pids.length) { flash('✓ 바뀐 내용 없음', '#64748b', 2500); return; }
+
+    /* 온라인 저장은 저장자 이름부터 받음 (취소하면 저장 안 함 — 수정본은 그대로 보관) */
     let saverName = null;
     if (_online()) {
       saverName = _askSaverName();
       if (!saverName) return;
     }
 
-    /* 버튼 즉시 피드백 — async 작업 시작 표시 */
-    const btn = document.querySelector('.admin-tb-save');
-    const origBtnHtml = btn ? btn.innerHTML : null;
-    const origBtnBg   = btn ? btn.style.background : '';
-    if (btn) {
-      btn.innerHTML = _online() ? '💾 온라인 저장 중…' : (_sourceDir ? '💾 소스 쓰는 중…' : '💾 저장 중…');
-      btn.style.background = '#475569';
-    }
+    const mode = _online() ? 'online' : (_sourceDir ? 'source' : 'cache');
+    const done = [], failed = [], imgErrors = [];
+    let extracted = 0, cacheFull = false;
+    _saving = true;
+    if (btn) { btn.dataset.busy = '1'; btn.style.background = '#475569'; }
 
     try {
-      /* 저장 시작 시점의 페이지를 고정 — 소스 쓰기(await) 중 페이지를 이동해도 원래 페이지로 저장 */
-      const pid = _pageId;
-      const html = c.innerHTML;
-      _saving = true;
-
-      /* 1. 소스 폴더 연결돼 있으면 소스 파일 먼저 갱신 (디스크 = 영구 저장) */
-      let sourceResult = null;
-      if (_online()) {
-        /* 온라인: 관리자 웹앱 → GitHub src/ 저장 → 자동 빌드 (1~2분 뒤 사이트 반영) */
-        try {
-          sourceResult = await _saveOnline(pid, html, saverName);
-        } catch (e) {
-          sourceResult = { ok: false, online: true, err: '관리자 서버에 연결하지 못했습니다. (' + (e.message || e) + ')' };
-          console.error('[온라인 저장 실패]', e);
+      for (let i = 0; i < pids.length; i++) {
+        const pid = pids[i];
+        const d = _getDraft(pid);
+        if (!d) continue;
+        if (btn) {
+          btn.innerHTML = (mode === 'online' ? '💾 온라인 저장 중…' : mode === 'source' ? '💾 소스 쓰는 중…' : '💾 저장 중…') +
+                          (pids.length > 1 ? ` (${i + 1}/${pids.length})` : '');
         }
-      } else if (_sourceDir) {
-        try {
-          const r = await _writeToSourceFile(pid, html);
-          sourceResult = { ok: true, fileName: r.fileName, extractedImages: r.extractedImages, errors: r.errors || [] };
-        } catch (e) {
-          sourceResult = { ok: false, err: e.message || String(e) };
-          console.error('[소스 쓰기 실패]', e);
-        }
-      }
 
-      /* 2. localStorage 백업 — 소스 저장 성공 시는 보조 역할이라 실패해도 무해함 */
-      let cacheOk = false;
-      try {
-        localStorage.setItem(_key(pid), html);
-        cacheOk = true;
-      } catch (e) {
-        console.warn('[localStorage 저장 실패 — 용량 초과]', e);
-        if (sourceResult?.ok) {
-          /* 소스에 이미 저장됐으니 캐시는 정리해도 무방 — 이전 캐시 제거하여 공간 확보 시도 */
+        /* 1. 원본 저장: 온라인(관리자 웹앱 → GitHub src/ → 자동 빌드) 또는 연결한 소스 폴더 */
+        let r = null;
+        if (mode === 'online') {
           try {
-            localStorage.removeItem(_key(pid));
-            console.log('[캐시 정리] 이번 페이지 기존 캐시 제거');
-          } catch (e2) {}
-        }
-      }
-
-      /* 2-bis. 번들 모드: 메모리 상의 SPA 저장소(#sp-<pageId>)도 동기화
-       *  — 페이지 이동 시 라우터가 sp-<pid>.innerHTML을 다시 그리므로,
-       *    여기 갱신해두지 않으면 돌아왔을 때 편집 전 원본이 나타남.
-       *  — localStorage가 quota로 실패해도 이 경로가 살아있으면 세션 내 유지됨.
-       *  — 소스 파일 단독 모드(개별 step-XX.html 직접 열기)에서는 sp- 요소가 없어 무해. */
-      const stash = _stashFor(pid);
-      if (stash) {
-        stash.innerHTML = html;
-        console.log(`[stash 동기화] sp-${pid} 갱신 — 페이지 이동 후에도 편집 유지됨`);
-      }
-
-      /* 3. 최종 UI 피드백 */
-      if (btn) {
-        let label, bg;
-        if (!sourceResult) {
-          label = cacheOk ? '✓ 저장됨 (캐시)' : '⚠ localStorage 용량 초과';
-          bg    = cacheOk ? '#0ea5e9'        : '#dc2626';
-        } else if (sourceResult.online) {
-          label = sourceResult.ok ? '✓ 저장 완료 — 1~2분 뒤 사이트 반영' : '⚠ 이 브라우저에만 저장 — 온라인 저장 실패';
-          bg    = sourceResult.ok ? '#16a34a' : '#dc2626';
-        } else if (sourceResult.ok) {
-          const hasExtractErrs = sourceResult.errors && sourceResult.errors.length > 0;
-          if (hasExtractErrs) {
-            label = `⚠ 소스 저장됨 — 이미지 ${sourceResult.errors.length}개 추출 실패`;
-            bg    = '#f59e0b';
-          } else {
-            label = sourceResult.extractedImages > 0
-              ? `✓ 소스+캐시 저장 (이미지 ${sourceResult.extractedImages}개 추출)`
-              : '✓ 소스+캐시 저장';
-            bg = '#16a34a';
+            r = await _saveOnline(pid, d.html, saverName, d.sha);
+          } catch (e) {
+            r = { ok: false, err: '관리자 서버에 연결하지 못했습니다. (' + (e.message || e) + ')' };
+            console.error('[온라인 저장 실패]', e);
           }
-        } else {
-          label = '⚠ 캐시만 저장 — 소스 실패';
-          bg    = '#dc2626';
+        } else if (mode === 'source') {
+          try {
+            const w = await _writeToSourceFile(pid, d.html);
+            r = { ok: true, extractedImages: w.extractedImages, errors: w.errors || [] };
+          } catch (e) {
+            r = { ok: false, err: e.message || String(e) };
+            console.error('[소스 쓰기 실패]', e);
+          }
         }
-        btn.innerHTML = label; btn.style.background = bg;
-        setTimeout(() => { btn.innerHTML = origBtnHtml; btn.style.background = origBtnBg; }, 4000);
-      }
-      if (sourceResult && sourceResult.online && !sourceResult.ok) {
-        alert(`온라인 저장 실패:\n${sourceResult.err}\n\n` +
-              (cacheOk ? '이 브라우저에는 저장됐지만 사이트에는 반영되지 않았습니다. 다시 [💾 저장]을 눌러 주세요.' : '[📥 내보내기]로 백업하세요.'));
-      } else if (sourceResult && !sourceResult.ok) {
-        alert(`소스 파일 쓰기 실패:\n${sourceResult.err}\n\n` +
-              (cacheOk ? '캐시에는 저장됐습니다. ' : 'localStorage도 실패! ') +
-              '[📥 내보내기]로 백업하세요.');
-      } else if (sourceResult && sourceResult.errors && sourceResult.errors.length > 0) {
-        alert(`소스 저장은 됐지만 일부 이미지 추출 실패:\n\n` +
-              sourceResult.errors.slice(0, 3).join('\n') +
-              (sourceResult.errors.length > 3 ? `\n... (총 ${sourceResult.errors.length}개)` : '') +
-              '\n\n콘솔(F12)에서 자세한 내용 확인.');
+        if (r && !r.ok) {
+          failed.push({ pid, err: r.err });
+          if (r.code === 'auth') break;   // 로그인 취소 — 나머지도 저장할 수 없음
+          continue;
+        }
+        if (r) {
+          extracted += r.extractedImages || 0;
+          (r.errors || []).forEach(x => imgErrors.push(x));
+        }
+
+        /* 2. 이 브라우저 사본(localStorage) — 같은 빌드에서는 서버 내용보다 우선 표시 */
+        try {
+          localStorage.setItem(_key(pid), d.html);
+        } catch (e) {
+          console.warn('[localStorage 저장 실패 — 용량 초과]', e);
+          try { localStorage.removeItem(_key(pid)); } catch (e2) {}
+          if (!r) { failed.push({ pid, err: '이 브라우저 저장 공간(localStorage)이 가득 찼습니다.' }); cacheFull = true; continue; }
+        }
+
+        /* 3. 번들 보관소(#sp-…)도 새 내용으로 — 페이지를 옮겼다 돌아와도 저장한 내용이 보이게 */
+        const stash = _stashFor(pid);
+        if (stash) stash.innerHTML = d.html;
+
+        /* 4. 저장된 페이지는 수정본 보관 해제, 지금 페이지는 비교 기준을 저장한 내용으로 */
+        _clearDraft(pid);
+        if (pid === curPid) { _entryHtml = d.html; _entryNorm = null; _entrySha = _currentSha(pid); }
+        done.push(pid);
       }
     } catch (e) {
       /* 예상치 못한 오류 — 버튼이라도 반드시 갱신 */
       console.error('[save() 예외]', e);
-      if (btn) {
-        btn.innerHTML = '✕ 저장 실패';
-        btn.style.background = '#dc2626';
-        setTimeout(() => { btn.innerHTML = origBtnHtml; btn.style.background = origBtnBg; }, 3200);
-      }
-      alert(`저장 중 예외 발생:\n${e.message || String(e)}\n\n콘솔(F12)에서 자세한 내용 확인.`);
+      failed.push({ pid: '', err: '저장 중 예외 발생: ' + (e.message || String(e)) });
     } finally {
       _saving = false;
     }
+
+    /* 결과 표시 */
+    const names = list => list.map(_pageLabel).join(', ');
+    if (!failed.length) {
+      const many = done.length > 1 ? `${done.length}개 페이지 ` : '';
+      if (mode === 'online') flash(`✓ ${many}저장 완료 — 1~2분 뒤 사이트 반영`, '#16a34a');
+      else if (mode === 'source') flash(imgErrors.length ? `⚠ 소스 저장됨 — 이미지 ${imgErrors.length}개 추출 실패`
+                                        : `✓ ${many}소스+캐시 저장${extracted ? ` (이미지 ${extracted}개 추출)` : ''}`,
+                                        imgErrors.length ? '#f59e0b' : '#16a34a');
+      else flash(`✓ ${many}저장됨 (캐시)`, '#0ea5e9');
+    } else {
+      flash(done.length ? `⚠ ${done.length}개 저장 · ${failed.length}개 실패` : '⚠ 저장 실패 — 수정 내용은 보관 중',
+            '#dc2626', 6000);
+      const left = _draftIds();
+      alert((mode === 'online' ? '온라인 저장 실패:\n' : mode === 'source' ? '소스 파일 쓰기 실패:\n' : '저장 실패:\n') +
+            failed.map(f => `· ${f.pid ? '[' + _pageLabel(f.pid) + '] ' : ''}${f.err}`).join('\n') +
+            (done.length ? `\n\n저장된 페이지: ${names(done)}` : '') +
+            (left.length ? `\n\n저장하지 못한 수정은 이 탭에 보관되어 있습니다 (사이드바 ● 표시: ${names(left)}).\n` +
+                           (cacheFull ? '[📥 내보내기]로 백업하세요.' : '다시 [💾 저장]을 눌러 주세요.') : ''));
+    }
+    if (imgErrors.length) {
+      alert('소스 저장은 됐지만 일부 이미지 추출 실패:\n\n' + imgErrors.slice(0, 3).join('\n') +
+            (imgErrors.length > 3 ? `\n... (총 ${imgErrors.length}개)` : '') + '\n\n콘솔(F12)에서 자세한 내용 확인.');
+    }
+    _updateDraftUI();
   }
 
   function reset() {
-    const msg = '⚠️ 이 페이지의 모든 수정 내용을 영구 삭제하고 원본으로 되돌립니다.\n\n' +
-                '한 번 삭제하면 복구할 수 없습니다.\n' +
-                '편집 내용을 영구 보존하려면 먼저 [📥 내보내기]로 백업 후 R&D기획실에 전달해 주세요.\n\n' +
-                '정말 초기화하시겠습니까?';
+    const msg = _online()
+      ? '⚠️ 이 페이지에서 저장하지 않은 수정을 버리고, 사이트에 올라가 있는 내용으로 되돌립니다.\n\n' +
+        '(이미 [💾 저장]한 내용은 사이트에 남아 있습니다 — 다른 페이지의 수정은 그대로 유지)\n\n' +
+        '정말 초기화하시겠습니까?'
+      : '⚠️ 이 페이지의 모든 수정 내용을 영구 삭제하고 원본으로 되돌립니다.\n\n' +
+        '한 번 삭제하면 복구할 수 없습니다.\n' +
+        '편집 내용을 영구 보존하려면 먼저 [📥 내보내기]로 백업 후 R&D기획실에 전달해 주세요.\n\n' +
+        '정말 초기화하시겠습니까?';
     if (!confirm(msg)) return;
+    _clearDraft(_pageId);
     localStorage.removeItem(_key(_pageId));
+    _discarding = true;
     location.reload();
   }
 
@@ -2155,6 +2297,9 @@ window.AdminMode = (() => {
         edits[k.replace('ktr-content-', '')] = localStorage.getItem(k);
       }
     }
+    /* 아직 저장하지 않은 수정본도 포함 (저장본보다 최신) */
+    _captureDraft();
+    _draftIds().forEach(pid => { const d = _getDraft(pid); if (d) edits[pid] = d.html; });
     const pageIds = Object.keys(edits);
     if (pageIds.length === 0) {
       alert('내보낼 편집 내용이 없습니다.\n먼저 [💾 저장]을 눌러 편집 내용을 저장하세요.');
@@ -2200,10 +2345,17 @@ window.AdminMode = (() => {
 
   function initContent(pageId) {
     _pageId = pageId;
+    const c = document.getElementById('content');
     const saved = localStorage.getItem(_key(pageId));
-    if (saved) {
-      const c = document.getElementById('content');
-      if (c) c.innerHTML = saved;
+    if (saved && c) c.innerHTML = saved;
+    /* 수정 여부 비교 기준 = 이 페이지의 저장된 내용 (보관한 수정본을 덮기 전) */
+    _entryHtml = c ? c.innerHTML : null;
+    _entryNorm = null;
+    _entrySha = _currentSha(pageId);
+    /* 관리자 모드에서 고치다 옮겨 간 페이지면 그 수정본을 다시 보여줌 */
+    if (c && _isActive()) {
+      const d = _getDraft(pageId);
+      if (d) c.innerHTML = d.html;
     }
   }
 
@@ -2216,6 +2368,7 @@ window.AdminMode = (() => {
         if (bar) bar.classList.add('show');
       }, 0);
     }
+    _updateDraftUI();
   }
 
   document.addEventListener('keydown', e => {
@@ -2225,7 +2378,7 @@ window.AdminMode = (() => {
     }
   });
 
-  return { showLoginModal, closeLoginModal, tryLogin, showPasswordModal, requestResetCode, submitPassword, exit, save, reset, exportEdits, connectSourceFolder, openInsertPanel, initContent, reenterIfActive, isSaving: () => _saving };
+  return { showLoginModal, closeLoginModal, tryLogin, showPasswordModal, requestResetCode, submitPassword, exit, save, reset, exportEdits, connectSourceFolder, openInsertPanel, initContent, reenterIfActive, beforeLeave, isSaving: () => _saving };
 })();
 
 /* ══════════════════════════════════════════════════
