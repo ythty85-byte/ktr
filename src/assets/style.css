@@ -519,6 +519,7 @@ figcaption { font-size: 0.8em; color: var(--text-2); text-align: center; margin-
   padding: 2px 10px; border-radius: 12px; font-weight: 800; font-size: 0.85em;
 }
 .admin-hint { color: rgba(255,255,255,0.65); font-size: 0.82em; }
+.admin-hint a { color: #fff; text-decoration: underline; }
 .admin-tb-btn {
   background: rgba(255,255,255,0.15); color: #fff;
   border: 1px solid rgba(255,255,255,0.3); border-radius: 6px;

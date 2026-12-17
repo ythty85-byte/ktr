@@ -1026,6 +1026,16 @@ window.AdminMode = (() => {
 
   /* ── pageId → 소스 파일명 매핑 ── */
   function _pageIdToFileName(pageId) {
+    /* 번들: 보관소 id(sp-<파일 이름>)가 실제 파일 이름 — 관리자가이드처럼 init id(admin)와 파일 이름이 다른 페이지 대비 */
+    const stash = document.querySelector(`#spa-store > [data-init="${pageId}"]`);
+    if (stash && stash.id.startsWith('sp-')) return stash.id.slice(3) + '.html';
+    const nav = NAV.find(x => x.id === pageId && x.href);
+    if (nav) return nav.href.split('#')[0];
+    /* 소스 모드(페이지 파일을 직접 연 경우): 지금 열린 파일 이름 */
+    if (pageId === _pageId && !document.getElementById('spa-store')) {
+      const f = decodeURIComponent(location.pathname.split('/').pop() || '');
+      if (/\.html$/.test(f)) return f;
+    }
     if (pageId === 'home') return 'index.html';
     return `${pageId}.html`;
   }
@@ -1413,7 +1423,8 @@ window.AdminMode = (() => {
 
   async function _saveOnline(pageId, contentHtml, saverName, draftSha) {
     const file = _pageIdToFileName(pageId);
-    const collected = await _collectNewImages(_cleanContentForSource(contentHtml), pageId);
+    /* 앞뒤 빈 줄은 빼고 보냄 — 웹앱이 '\n\n' + 내용 + '\n\n    '로 감싸므로, 저장할 때마다 빈 줄이 바뀌는 차이가 생기지 않게 */
+    const collected = await _collectNewImages(_cleanContentForSource(contentHtml).trim(), pageId);
     /* 충돌 확인 기준: 편집을 시작한 원본 (보관본에 기록) → 없으면 지금 원본 */
     const baseSha = draftSha || _currentSha(pageId);
 
@@ -1651,7 +1662,7 @@ window.AdminMode = (() => {
     bar.innerHTML = `
       <div class="admin-toolbar-left">
         <span class="admin-badge">🔐 관리자 모드</span>
-        <span class="admin-hint">텍스트 클릭·드래그로 편집 · 여러 페이지를 고친 뒤 한 번에 저장(● 표시 페이지)${_online() ? ' · 1~2분 뒤 사이트에 반영' : ''}</span>
+        <span class="admin-hint">텍스트 클릭·드래그로 편집 · 여러 페이지를 고친 뒤 한 번에 저장(● 표시 페이지)${_online() ? ' · 1~2분 뒤 사이트에 반영' : ''} · <a href="관리자가이드.html" title="관리자 모드 사용법">📖 사용법</a></span>
       </div>
       <div class="admin-toolbar-right">
         ${_online()

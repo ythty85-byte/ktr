@@ -222,12 +222,13 @@ for pid in PAGE_IDS:
     t = re.search(r'<title>([^<]+)</title>', src)
 
     # KTRGuide.init('step-01') 에서 init ID 추출
-    init_m = re.search(r"KTRGuide\.init\('([^']+)'\)", src)
+    #  — 실제 호출은 페이지 맨 아래 <script>라 마지막 것을 씀 (본문 예시 코드에 같은 글자가 있어도 안전)
+    init_all = re.findall(r"KTRGuide\.init\('([^']+)'\)", src)
 
     pages[pid] = {
         'content':  embed_img_assets(m.group(1).strip()),
         'title':    t.group(1) if t else pid,
-        'init_id':  init_m.group(1) if init_m else pid,
+        'init_id':  init_all[-1] if init_all else pid,
         'sha':      git_blob_sha(path),
     }
 
@@ -361,7 +362,10 @@ router_js = r"""
   });
 
   /* 초기 페이지 (해시 or 기본) */
-  var initPage = location.hash.slice(1) || DEFAULT_PAGE;
+  /* 한글 페이지(관리자가이드)는 주소에 %EA… 로 인코딩되어 있으므로 풀어서 찾음 */
+  var initPage = location.hash.slice(1);
+  try { initPage = decodeURIComponent(initPage); } catch (e) {}
+  initPage = initPage || DEFAULT_PAGE;
   navigate(initPage);
 })();
 """
