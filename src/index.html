@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KTR ERP 과제관리 웹 가이드</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    /* 홈 전용 */
+    .home-hero {
+      text-align: center; padding: 40px 0 32px;
+      border-bottom: 1px solid var(--border); margin-bottom: 32px;
+    }
+    .home-hero h1 {
+      font-size: 1.8em; border: none; padding: 0; margin-bottom: 8px;
+    }
+    .home-hero p { color: var(--text-2); font-size: 0.95em; margin: 0; }
+    .erp-link-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--navy-light); color: var(--navy);
+      border-radius: 20px; padding: 5px 16px; font-size: 0.82em;
+      font-weight: 700; margin-top: 12px; text-decoration: none;
+    }
+    .erp-link-badge:hover { background: var(--navy); color: #fff; text-decoration: none; }
+    .aux-steps { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+    .aux-btn {
+      background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 18px; font-size: 0.86em;
+      font-weight: 600; color: var(--text); text-decoration: none;
+      transition: border-color 0.15s;
+    }
+    .aux-btn:hover { border-color: var(--navy); color: var(--navy); text-decoration: none; }
+    .section-title { font-size: 0.82em; font-weight: 700; color: var(--text-2); margin-bottom: 12px; letter-spacing: 0.04em; }
+    .notice-date { font-size: 0.78em; color: var(--text-2); font-weight: 400; }
+  </style>
+</head>
+<body>
+<div id="layout">
+  <header id="site-header"></header>
+  <div id="main-wrap">
+    <nav id="sidebar"></nav>
+    <main id="content">
+
+
+<!-- 히어로 -->
+      <div class="home-hero">
+        <h1>📋 <u>과제 수행 실무자</u>를 위한 ERP-과제관리 가이드</h1>
+        <p>본 가이드는 <b style="background-color: rgb(192, 217, 251);">용역과제 수행을 하시는 수행부서 실무자</b>를 위하여 <span style="background-color: rgb(179, 218, 255);"><b>ERP 계정신청·등록·집행·변경</b></span> 등의 업무를 보다 쉽게 이해하고, 따라하고, 필요한 정보를 빠르게 확인하실 수 있도록 만든 <b style="background-color: rgb(192, 217, 251);">웹 형식의 가이드</b>입니다.</p><p><u><b>웹 가이드의 내용 중 추가·수정·보안 되었으면 하는 내용이 있으신 경우</b></u> 우측 하단에 <b><font color="#d30909">"</font></b><span style="color: rgb(191, 191, 191); font-family: Arial, sans-serif; font-size: 14px; background-color: rgb(255, 255, 255);">✏️</span><b><font color="#d30909">내용 추가/수정 요청"</font></b> 을 클릭하여 의견을 상세히 적어주시면 적극 반영하겠습니다.</p><p>한국화학융합시험연구원 미래사업본부 R&amp;D기획실.</p><p><a href="https://erp.ktr.or.kr/" target="_blank" rel="noopener" class="erp-link-badge" style="color: rgb(0, 48, 135);">🔗</a><b><font color="#203181">ERP 과제관리 웹 가이드</font> 온라인 접속 주소(최신버전 이용 가능)</b> :</p><p>&nbsp;<a href="https://ythty85-byte.github.io/ktr/erp-rnd-web-guide" target="_blank" style="word-break: break-all; text-decoration: underline; cursor: pointer; font-family: Gulim;"><u style="word-break: break-all;"><span lang="EN-US" style="word-break: normal; font-family: 굴림;"><span style="word-break: normal; letter-spacing: 0pt;"><span style="word-break: normal;"><font style="" color="#ff0000" size="5"><b style="">https://ythty85-byte.github.io/ktr/erp-rnd-web-guide</b></font></span></span></span></u></a>&nbsp; <b>← <span style="background-color: rgb(9, 251, 37);">★★★즐겨찾기에 추가해두세요★★★</span></b></p>
+        <a href="https://erp.ktr.or.kr/" target="_blank" rel="noopener" class="erp-link-badge">
+          🔗 ERP 바로가기 (erp.ktr.or.kr)
+        </a>
+      </div>
+
+      <!-- 타임라인 -->
+      <div class="section-title">🔄 과제 진행 단계 — 클릭하면 해당 단계 가이드로 이동합니다</div>
+      <div class="timeline-wrap">
+        <a href="step-01.html" class="tl-step">
+          <div class="tl-circle">1</div>
+          <div class="tl-label">사전검토</div>
+          <div class="tl-sub">ERP 과제등록신청</div>
+        </a>
+        <a href="step-02.html" class="tl-step">
+          <div class="tl-circle">2</div>
+          <div class="tl-label">내부결재</div>
+          <div class="tl-sub">계약·협약 (그룹웨어)</div>
+        </a>
+        <a href="step-03.html" class="tl-step">
+          <div class="tl-circle">3</div>
+          <div class="tl-label">계정등록</div>
+          <div class="tl-sub">ERP 과제계정 생성</div>
+        </a>
+        <a href="step-04.html" class="tl-step">
+          <div class="tl-circle">4</div>
+          <div class="tl-label">사업비 집행</div>
+          <div class="tl-sub">인건비·간접비·지출요구</div>
+        </a>
+        <a href="step-05.html" class="tl-step">
+          <div class="tl-circle">5</div>
+          <div class="tl-label">변경신청</div>
+          <div class="tl-sub">사업비·참여연구원 변경</div>
+        </a>
+        <a href="step-06.html" class="tl-step">
+          <div class="tl-circle">6</div>
+          <div class="tl-label">완료보고</div>
+          <div class="tl-sub">정산·감사·결과보고서</div>
+        </a>
+      </div>
+
+      <!-- 보조 절차 -->
+      <div class="section-title">🔧 보조 절차 (상황에 따라 진행)</div>
+      <div class="aux-steps">
+        <a href="step-07.html" class="aux-btn">&nbsp;&nbsp;📂 가계정 등록</a>
+        <span style="display:inline-block;width:12em;flex-shrink:0;"></span>
+        <a href="step-08.html" class="aux-btn">❌ 지출요구 취소 (마이너스 처리)</a>
+      </div>
+
+      <hr>
+
+      <!-- 빠른 시작 -->
+      <h2 class="">🚀 상황별 빠른 이동</h2>
+      <div class="quick-grid">
+        <a href="step-01.html" class="quick-card">
+          <span class="quick-card-icon">🎉</span>
+          <div class="quick-card-text">
+            <strong>과제가 방금 선정됐어요</strong>
+            <span>사전검토를 안하셨다면 1단계 사전검토부터 시작하세요</span>
+          </div>
+        </a>
+        <a href="step-06.html" class="quick-card">
+          <span class="quick-card-icon">🏁</span>
+          <div class="quick-card-text">
+            <strong>과제정산·환수금 반납까지 과제가 완전히 끝났어요</strong>
+            <span>6단계 완료보고 안내</span></div>
+        </a>
+        <a href="step-04.html" class="quick-card">
+          <span class="quick-card-icon">💰</span>
+          <div class="quick-card-text">
+            <strong>인건비 지출요구를 해야 해요</strong>
+            <span>4단계 사업비 집행 안내</span>
+          </div>
+        </a>
+        <a href="step-08.html" class="quick-card">
+          <span class="quick-card-icon">↩️</span>
+          <div class="quick-card-text">
+            <strong>지출요구를 잘못해서 취소해야 해요</strong>
+            <span>지출요구 취소 (마이너스 처리)</span>
+          </div>
+        </a>
+        <a href="step-05.html" class="quick-card">
+          <span class="quick-card-icon">🔄</span>
+          <div class="quick-card-text">
+            <strong>참여연구원을 교체해야 해요</strong>
+            <span>5단계 변경신청 안내</span>
+          </div>
+        </a>
+        <a href="faq.html" class="quick-card">
+          <span class="quick-card-icon">💡</span>
+          <div class="quick-card-text">
+            <strong>자주 묻는 질문을 찾고 있어요</strong>
+            <span>FAQ 모음</span>
+          </div>
+        </a>
+      </div>
+
+      <hr>
+
+      <!-- 공지사항 -->
+      <h2 class="">📢 공지사항</h2><div class="callout callout-warn"><div class="callout-label"><span class="notice-banner-icon" style="color: rgb(26, 26, 46);"><span class="notice-banner-icon" style="letter-spacing: 0.24288px;">📌 </span><strong style="letter-spacing: 0.24288px; font-size: 13.2px;">2026-09-07&nbsp; 변경신청 시 '검토요청' 자동 발송 기능이 추가되었습니다.</strong></span></div><div class="callout-label"><span class="notice-banner-icon" style="color: rgb(26, 26, 46);"><span style="font-size: 13.2px;">&nbsp; &lt;기존&gt;</span></span></div><div class="callout-label"><span class="notice-banner-icon" style="color: rgb(26, 26, 46);"><span style="font-size: 13.2px;">&nbsp; (실무자) 변경 정보 입력/저장 -&gt; (실무자)신청번호(PPJ)를 R&amp;D기획실 전달 -&gt; (R&amp;D기획실)검토 후 회신 -&gt; (실무자) '결재상신' -&gt; (R&amp;D기획실) 승인</span></span></div><div class="callout-label"><span class="notice-banner-icon" style="color: rgb(26, 26, 46);"><span style="font-size: 13.2px;">&nbsp; &lt;변경&gt;</span></span></div><div class="callout-label"><span class="notice-banner-icon" style=""><span style="font-size: 13.2px;"><font color="#1a1a2e">&nbsp; (실무자) 변경 정보 입력/저장 -&gt; </font><font color="#fc0303">(실무자) '검토요청' 버튼 클릭 -&gt; (R&amp;D기획실) 알림문자 수신-검토 후 승인</font><font color="#1a1a2e"> -&gt; (실무자) '결재상신' -&gt; (R&amp;D기획실) 최종 승인</font></span></span></div><div class="callout-label"><span class="notice-banner-icon" style="color: rgb(26, 26, 46);"><span style="font-size: 13.2px;">&nbsp;&nbsp;<br></span>📌&nbsp;</span><strong style="color: rgb(26, 26, 46); font-size: 13.2px;">2026-05-07&nbsp; 페이지 생성</strong><span style="color: rgb(26, 26, 46); font-size: 13.2px;"> </span><span class="notice-date" style="color: rgb(26, 26, 46); font-size: 13.2px;">· R&amp;D기획실</span><span class="notice-date" style="color: rgb(26, 26, 46); font-size: 11.1725px;">.<br><br></span></div></div>
+
+
+    </main>
+  </div>
+  <div id="feedback-btn"></div>
+</div>
+<script src="assets/app.js"></script>
+<script>KTRGuide.init('home')</script>
+</body>
+</html>

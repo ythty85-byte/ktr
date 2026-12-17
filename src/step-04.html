@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4단계 · 사업비 집행 | KTR ERP 가이드</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="layout">
+  <header id="site-header"></header>
+  <div id="main-wrap">
+    <nav id="sidebar"></nav>
+    <main id="content">
+
+
+<h1>4단계 · 사업비 집행</h1>
+
+      <div class="callout">
+        <div class="callout-label">📌 언제 진행하나요?</div>
+        3단계 계정등록 완료 후 과제 수행 기간 전반에 걸쳐 지속적으로 진행합니다.
+        사업비 집행은 <strong>비목별 한도</strong> 내에서 이루어지며, 전담기관 운영지침을 준수해야 합니다.
+      </div>
+
+      <h2>집행 유형 한눈에 보기</h2>
+      <table>
+        <thead><tr><th>유형</th><th>대상</th><th>집행 주기</th></tr></thead>
+        <tbody>
+          <tr><td><strong>인건비</strong></td><td>내부인건비, 외부인건비, 내부인건비(위촉)</td><td>매월 초 (월별)</td></tr>
+          <tr><td><strong>직접비</strong></td><td>재료비, 시작품제작비, 여비, 회의비 등 직접비 비목</td><td>수시 (사업비 사용계획서 기준)</td></tr>
+          <tr><td><strong>연구수당</strong></td><td>참여연구원</td><td>과제 기간 종료 1개월 전 ~ 사업실적보고 전 (1회)</td></tr>
+          <tr><td><strong>간접비</strong></td><td>간접경비 (예산코드 130101)</td><td>반기 — 직접비 50% 이상 집행 시 모두 집행 (1회)</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="인건비-지출요구">인건비 지출요구</h2>
+      <div class="menu-path">회계관리 &gt; 지출요구관리 &gt; 지출요구입력 &gt; <strong>인건비(과제)</strong> 버튼 클릭</div>
+
+      <div class="callout callout-tip">
+        <div class="callout-label">💡 [인건비(과제)] 버튼을 반드시 클릭</div>
+        지출요구입력 화면에서 인건비를 입력하려면 상단 <strong>[인건비(과제)]</strong> 버튼을 클릭해 인건비 전용 입력 화면으로 전환해야 합니다.
+        과제 인건비는 공급가액·지출금액을 직접 수정할 수 없으며, 3단계에서 등록한 인건비 정보를 그대로 조회·적용합니다.
+      </div>
+
+      <h3>진행 순서</h3>
+      <ol class="">
+        <li><strong>[입력]</strong> 클릭하여 새 지출요구 행 추가</li>
+        <li><strong>과제번호 선택</strong></li>
+        <li><strong>[인건비(과제)]</strong> 버튼 클릭 → 인건비 과제 팝업 열림</li>
+        <li><strong>참여년월 조회 조건 설정</strong> 후 조회
+          <ul>
+            <li>월별 지급 과제: 지출하려는 해당 월로 조회</li>
+            <li>1회 일괄 지급 과제: 과제 시작월로 조회</li>
+          </ul>
+        </li>
+        <li><strong>지출요구할 인건비 선택</strong> (체크박스) → <strong>[적용]</strong></li>
+        <li><strong>제목/적요 확인 및 수정</strong>
+          <ul>
+            <li>1회 일괄 지급 과제는 제목/적요를 지출 내용에 맞게 수정 필요</li>
+            <li>예: <code>1-7월 OO과제 인건비</code>, <code>OOO 내부인건비 (1-7월)</code></li>
+          </ul>
+        </li>
+        <li><strong>[저장]</strong> 후 <strong>[결재상신]</strong></li>
+      </ol><figure class=""><img src="assets/step-04-f0e6d43621.webp" class="erp-shot" alt="이미지" style="cursor: zoom-in;"><figcaption>그림. 인건비 지출요구 입력 화면 기능 설명(1)</figcaption></figure><figure class=""><img src="assets/step-04-2e564a7aa1.webp" class="erp-shot" alt="이미지" style="cursor: zoom-in;"><figcaption>그림. 인건비 지출요구 입력 화면 기능 설명(2)<img src="assets/step-04-62d53889a3.webp" class="erp-shot" alt="이미지" style="color: rgb(26, 26, 46); font-size: 15px; cursor: zoom-in;"></figcaption></figure><figure class=""><figcaption>그림. 인건비 지출요구 입력 화면 기능 설명(3)</figcaption></figure><figure class=""><img src="assets/step-04-4c7234da5d.webp" class="erp-shot" alt="이미지" style="cursor: zoom-in;"><figcaption>그림. 인건비 지출요구 입력 화면 기능 설명(4)</figcaption></figure>
+
+      <div class="callout callout-warn">
+        <div class="callout-label">⚠️ 인건비 지출요구 주의사항</div>
+        <ul>
+          <li><strong>변경신청 중이거나 결재가 완료되지 않은 과제는 조회되지 않음</strong> — 참여연구원 변경 등이 필요한 경우 <a href="step-05.html">5단계 변경신청</a> 완료 후 지출요구</li>
+          <li><strong>인건비 정보가 등록되지 않은 연구원은 지출요구 상신 자체가 불가능</strong> — 3단계 계정등록 시 인건비 정보를 미리 등록하세요</li>
+          <li>이미 지출요구된 인건비는 자동 고정되어 수정 불가</li>
+        </ul>
+      </div>
+
+      <hr>
+      <h2 id="직접비-지출요구">직접비 지출요구</h2>
+      <div class="menu-path">회계관리 &gt; 지출요구관리 &gt; 지출요구입력</div>
+
+      <p>재료비, 시작품제작비, 여비, 회의비 등 직접비 비목은 일반 지출요구 절차로 입력합니다.
+      구체적인 입력 항목과 증빙 요건은 사내 회계 절차 및 전담기관 운영지침을 따릅니다.</p>
+
+      <hr>
+      <h2 id="연구수당">연구수당</h2>
+      <div class="menu-path">회계관리 &gt; 지출요구관리 &gt; 지출요구입력 &gt; <strong>연구수당(과제)</strong> 버튼 클릭<br><br>준비서류 : *연구수당 기여도 평가표, *연구수당 지급 신청서, *연구수당 미지급 사유서(필요시)<br>* 연구수당운영지침 별지1~3호 서식</div>
+
+      <div class="callout">
+        <div class="callout-label">📌 연구수당 집행 시기</div>
+        <ul>
+          <li>원칙: <strong>과제 기간 종료 1개월 전 ~ 사업실적보고 전 1회</strong> 집행</li>
+          <li>매년 12월 종료 과제: <strong>11월 중 1회</strong> 집행</li>
+          <li>산업부 과제: 마지막 달 인건비 집행 <strong>후</strong> 연구수당 집행</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-tip">
+        <div class="callout-label">💡 전액 지급 조건 (국가연구개발혁신법)</div>
+        연구수당 집행 시 <strong>직접비의 80% 이상이 집행</strong>되어야 연구수당을 전액 지급할 수 있습니다.<br>이에따라 연구원 방침은 직접비의 80% 이상 집행완료된 시점부터 연구수당 지급을 승인합니다.</div><div class="callout callout-warn"><div class="callout-label">⚠️ 주의 : 연구수당 집행 기준 (국가연구개발혁신법)</div><ul><li>수정인건비의 20%를 초과하여 집행할 수 없습니다.</li><li>특정 참여연구원 한 사람에게 연구수당 총액의 70%를 초과하여 지급할 수 없습니다.</li></ul></div>
+
+      <hr>
+      <h2 id="간접비">간접비</h2>
+      <div class="callout">
+        <div class="callout-label">📌 집행 조건 및 시기</div>
+        <ul>
+          <li><strong>집행 주기</strong>: 반기 (과제 기간 1/2 시점)</li>
+          <li><strong>집행 조건</strong>: 해당 반기에 <strong>직접비를 50% 이상 집행</strong>한 경우</li>
+          <li><strong>집행 방식</strong>: 조건을 충족하면 간접비를 <strong>1회로 모두 집행</strong></li>
+        </ul>
+      </div>
+
+      <hr>
+      <h2>⚠️ 자주 하는 실수</h2>
+      <div class="callout callout-danger">
+        <div class="callout-label">🚫</div>
+        <ol>
+          <li><strong>일반 지출요구 화면에서 인건비를 직접 입력</strong> — 반드시 [인건비(과제)] 버튼을 눌러 전용 화면에서 등록된 인건비를 불러와 처리</li>
+          <li><strong>변경신청 결재 완료 전 지출요구 시도</strong> — 변경신청 중인 과제는 인건비 조회 자체가 안 됨. R&amp;D기획실 결재 완료 후 진행</li>
+          <li><strong>인건비 정보 미등록자 포함</strong> — 인건비 정보가 등록되지 않은 연구원은 지출요구 상신 불가. 3단계 계정등록에서 사전 등록 필수</li>
+          <li><strong>1회 일괄 지급 과제의 제목/적요 미수정</strong> — 기본값으로 두지 말고 지출 내용에 맞게 수정 (예: "1-7월 OO과제 인건비")</li>
+        </ol>
+      </div>
+
+      <p>지출요구를 잘못 입력한 경우 → <a href="step-08.html">지출요구 취소 (마이너스 처리) 안내</a></p>
+
+      <a href="step-05.html" class="next-step">다음 단계: 5단계 · 변경신청 →</a>
+
+
+    </main>
+  </div>
+  <div id="feedback-btn"></div>
+</div>
+<script src="assets/app.js"></script>
+<script>KTRGuide.init('step-04')</script>
+</body>
+</html>

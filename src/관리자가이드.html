@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>관리자 가이드 | KTR ERP 가이드</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .file-tree {
+      background: #1e1e2e; color: #cdd6f4;
+      border-radius: 8px; padding: 20px 24px;
+      font-family: 'Consolas', 'D2Coding', monospace;
+      font-size: 0.88em; line-height: 1.9; margin: 16px 0;
+    }
+    .file-tree .dir  { color: #89b4fa; }
+    .file-tree .note { color: #6c7086; font-style: italic; }
+    .file-tree .star { color: #f9e2af; }
+    .step-box {
+      background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px 20px; margin: 12px 0;
+    }
+    .step-box h4 { margin: 0 0 8px; font-size: 0.95em; }
+    code.block {
+      display: block; background: #1e1e2e; color: #cdd6f4;
+      padding: 12px 16px; border-radius: 6px; margin: 8px 0;
+      font-size: 0.85em; line-height: 1.7; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+<div id="layout">
+  <header id="site-header"></header>
+  <div id="main-wrap">
+    <nav id="sidebar"></nav>
+    <main id="content">
+
+      <h1>🛠️ 관리자 가이드</h1>
+      <p style="color:var(--text-2)">대상: R&D기획실 담당자 (콘텐츠 추가·수정 담당)<br>
+      이 가이드는 코드 없이 HTML 파일을 편집하여 가이드를 업데이트하는 방법을 안내합니다.</p>
+
+      <hr>
+      <h2>📁 폴더 구조</h2>
+      <div class="file-tree">
+        <span class="dir">ktr-guide-offline/</span><br>
+        ├── <span class="star">index.html</span>           <span class="note">← 홈 (더블클릭으로 시작)</span><br>
+        ├── <span class="star">step-01.html</span>         <span class="note">← 1단계 사전검토</span><br>
+        ├── step-02.html ~ step-08.html <span class="note">← 각 단계</span><br>
+        ├── faq.html / cases.html<br>
+        ├── 관리자가이드.html       <span class="note">← 이 파일</span><br>
+        ├── <span class="dir">assets/</span><br>
+        │   ├── <span class="star">style.css</span>        <span class="note">← 디자인 스타일</span><br>
+        │   └── <span class="star">app.js</span>           <span class="note">← 네비, 검색, 이미지 업로드 등</span><br>
+        └── <span class="dir">images/</span>              <span class="note">← ERP 스크린샷 저장 폴더</span>
+      </div>
+
+      <hr>
+      <h2>📸 이미지 추가하는 2가지 방법</h2>
+
+      <div class="step-box">
+        <h4>방법 A · 브라우저에서 직접 업로드 (이 기기에만 저장)</h4>
+        <ol>
+          <li>각 단계 페이지를 열면 회색 점선 영역(<strong>"📸 ERP 화면 캡처 추가"</strong>)이 보입니다.</li>
+          <li>해당 영역을 클릭하거나 이미지를 끌어다 놓으세요.</li>
+          <li>이미지가 브라우저 내부(IndexedDB)에 저장되어 다음에도 자동으로 표시됩니다.</li>
+        </ol>
+        <div class="callout callout-warn" style="margin-top:10px">
+          <div class="callout-label">⚠️ 주의</div>
+          이 방법으로 업로드한 이미지는 <strong>이 컴퓨터의 이 브라우저에만 저장</strong>됩니다.
+          다른 PC나 다른 브라우저에서는 보이지 않습니다.<br>
+          <strong>모든 사람이 볼 수 있게 하려면 방법 B를 사용하세요.</strong>
+        </div>
+      </div>
+
+      <div class="step-box">
+        <h4>방법 B · images 폴더에 파일 저장 후 HTML 수정 (공유 가능)</h4>
+        <ol>
+          <li>ERP 화면 캡처 이미지를 <code>images/</code> 폴더 안에 저장합니다.<br>
+              예: <code>images/step01-menu.png</code></li>
+          <li>해당 HTML 파일을 메모장(또는 VS Code)으로 열어 아래 코드를 추가합니다:</li>
+        </ol>
+        <code class="block">&lt;figure&gt;
+  &lt;img src="images/step01-menu.png" alt="ERP 메뉴 경로" class="erp-shot"&gt;
+  &lt;figcaption&gt;개인업무 &gt; 과제관리 &gt; 과제등록신청&lt;/figcaption&gt;
+&lt;/figure&gt;</code>
+        <p>클릭하면 확대(Lightbox)가 자동으로 적용됩니다.</p>
+        <p><strong>배포:</strong> 수정된 폴더 전체를 ZIP으로 압축하여 공유 드라이브(내부 그룹웨어 등)에 올리면 모든 직원이 최신 버전으로 사용할 수 있습니다.</p>
+      </div>
+
+      <hr>
+      <h2>✏️ 기존 내용 수정하기</h2>
+      <ol>
+        <li>수정할 HTML 파일을 우클릭 → <strong>"연결 프로그램" → "메모장"</strong> (또는 VS Code)</li>
+        <li>내용 수정 후 저장</li>
+        <li>브라우저에서 <code>F5</code>(새로고침)하면 반영</li>
+      </ol>
+
+      <h3>자주 쓰는 HTML 조각 모음</h3>
+
+      <h4>주의사항 박스</h4>
+      <code class="block">&lt;!-- 파란 정보 박스 --&gt;
+&lt;div class="callout"&gt;
+  &lt;div class="callout-label"&gt;📌 안내&lt;/div&gt;
+  내용을 여기에 입력합니다.
+&lt;/div&gt;
+
+&lt;!-- 초록 팁 박스 --&gt;
+&lt;div class="callout callout-tip"&gt;
+  &lt;div class="callout-label"&gt;💡 팁&lt;/div&gt;
+  유용한 팁을 여기에 입력합니다.
+&lt;/div&gt;
+
+&lt;!-- 주황 주의 박스 --&gt;
+&lt;div class="callout callout-warn"&gt;
+  &lt;div class="callout-label"&gt;⚠️ 주의&lt;/div&gt;
+  주의사항을 여기에 입력합니다.
+&lt;/div&gt;
+
+&lt;!-- 빨간 위험 박스 --&gt;
+&lt;div class="callout callout-danger"&gt;
+  &lt;div class="callout-label"&gt;🚫 절대 금지&lt;/div&gt;
+  절대 하면 안 되는 내용을 여기에 입력합니다.
+&lt;/div&gt;</code>
+
+      <h4>ERP 메뉴 경로 표시</h4>
+      <code class="block">&lt;div class="menu-path"&gt;개인업무 &gt; 과제관리 &gt; 지출요구 &gt; 입력&lt;/div&gt;</code>
+
+      <h4>체크리스트</h4>
+      <code class="block">&lt;ul class="checklist"&gt;
+  &lt;li&gt;첫 번째 항목&lt;/li&gt;
+  &lt;li&gt;두 번째 항목&lt;/li&gt;
+  &lt;li&gt;세 번째 항목&lt;/li&gt;
+&lt;/ul&gt;</code>
+
+      <h4>업로드 가능 이미지 슬롯 (브라우저 저장)</h4>
+      <code class="block">&lt;div class="img-slot"
+     data-key="고유키-예:step01-fig04"
+     data-caption="이미지 설명 텍스트"&gt;&lt;/div&gt;</code>
+      <p><code>data-key</code>는 페이지 내에서 고유해야 합니다. 동일한 키를 두 곳에 쓰면 같은 이미지가 표시됩니다.</p>
+
+      <hr>
+      <h2>🔍 검색 인덱스 업데이트</h2>
+      <p>새 페이지를 추가했을 때 검색에 노출되려면 <code>assets/app.js</code> 파일의 <code>SEARCH_INDEX</code> 배열에 항목을 추가하세요.</p>
+      <code class="block">// assets/app.js 파일을 메모장으로 열고 SEARCH_INDEX 배열에 추가:
+
+{
+  id: 'step-09',
+  href: 'step-09.html',
+  title: '새 페이지 제목',
+  tags: ['태그1', '태그2', '검색어'],
+  excerpt: '이 페이지의 주요 내용을 2~3줄로 요약합니다. 검색할 때 이 텍스트에서 키워드를 찾습니다.'
+},</code>
+
+      <hr>
+      <h2>➕ 새 단계 페이지 추가하기</h2>
+      <ol>
+        <li>기존 <code>step-01.html</code> 파일을 복사하여 <code>step-09.html</code>로 저장</li>
+        <li>파일 내용에서 <code>&lt;title&gt;</code>, <code>&lt;h1&gt;</code>, 본문 내용을 수정</li>
+        <li>맨 아래 <code>KTRGuide.init('step-09')</code> 로 ID 수정</li>
+        <li><code>assets/app.js</code>의 <code>NAV</code> 배열에 링크 추가:
+          <code class="block">{ type: 'link', label: '새 단계 이름', href: 'step-09.html', id: 'step-09', num: '9' },</code>
+        </li>
+        <li><code>SEARCH_INDEX</code> 배열에도 항목 추가 (위 참고)</li>
+      </ol>
+
+      <hr>
+      <h2>🔗 구글 폼 URL 변경하기</h2>
+      <p><code>assets/app.js</code> 파일을 열어 맨 위의 <code>CFG</code> 객체에서 URL을 수정합니다.</p>
+      <code class="block">const CFG = {
+  title:         'KTR ERP 과제관리 웹 가이드',
+  googleFormUrl: 'https://docs.google.com/forms/d/e/여기에_실제_폼_ID/viewform',  // ← 이 부분 수정
+  erpUrl:        'https://erp.ktr.or.kr/',
+};</code>
+
+      <hr>
+      <h2>📦 배포 방법</h2>
+      <div class="step-box">
+        <h4>ZIP 파일로 배포 (권장)</h4>
+        <ol>
+          <li><code>ktr-guide-offline</code> 폴더 전체를 우클릭 → "압축(zip 파일로)"</li>
+          <li>생성된 <code>ktr-guide-offline.zip</code>을 그룹웨어 공유 드라이브에 업로드</li>
+          <li>사용자가 ZIP을 받아 압축 해제 후 <code>index.html</code>을 더블클릭하여 실행</li>
+        </ol>
+      </div>
+      <div class="callout callout-tip">
+        <div class="callout-label">💡 권장 브라우저</div>
+        <strong>Microsoft Edge 또는 Chrome</strong>을 사용하세요. Internet Explorer는 지원하지 않습니다.
+      </div>
+
+    </main>
+  </div>
+  <div id="feedback-btn"></div>
+</div>
+<script src="assets/app.js"></script>
+<script>KTRGuide.init('admin')</script>
+</body>
+</html>

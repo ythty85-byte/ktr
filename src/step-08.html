@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>지출요구 취소 | KTR ERP 가이드</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="layout">
+  <header id="site-header"></header>
+  <div id="main-wrap">
+    <nav id="sidebar"></nav>
+    <main id="content">
+
+
+<h1>보조절차 · 지출요구 취소 <small style="font-size:.5em;font-weight:400;color:var(--text-2)">(인건비 마이너스 처리)</small></h1>
+
+      <div class="callout">
+        <div class="callout-label">📌 언제 진행하나요?</div>
+        이미 결재 완료된 <strong>인건비 지출요구</strong>를 취소해야 하는 경우에 사용합니다.
+        ERP는 결재 완료된 지출요구를 직접 삭제할 수 없으므로,
+        <strong>마이너스(음수) 지출요구</strong>를 자동 생성하여 상쇄합니다.
+      </div>
+
+      <div class="callout callout-warn">
+        <div class="callout-label">⚠️ 이 절차는 인건비 전용입니다</div>
+        직접비(재료비·여비 등) 지출요구 취소는 본 매뉴얼 범위 밖이며,
+        사내 회계 절차 또는 R&amp;D기획실에 문의하세요.
+      </div>
+
+      <h2 id="인건비-취소">인건비 지출요구 취소</h2>
+      <div class="menu-path">개인업무 &gt; 구매/지출신청 &gt; 지출요구입력</div>
+
+      <h3>진행 순서</h3>
+      <ol class="">
+        <li><strong>[입력]</strong> 클릭하여 새 지출요구 행 추가</li>
+        <li><strong>과제번호 선택</strong></li>
+        <li><strong>[인건비(과제)]</strong> 버튼 클릭 → 인건비 과제 팝업 열림</li>
+        <li>팝업 상단에서 <strong>참여년월 설정</strong> + <strong>[지출완료건] 체크박스 체크</strong> 후 조회
+          <ul>
+            <li><strong>[지출완료건]은 상단 조회 조건 필터</strong>입니다. 이를 체크해야 이미 지출요구가 완료된 건들이 표에 나타납니다.</li>
+          </ul>
+        </li>
+        <li>표에서 <strong>취소할 건(들)을 행 체크박스로 선택</strong>
+          <ul>
+            <li>※ <strong>월, 사원명, 지출요구번호</strong>를 반드시 확인하세요</li>
+          </ul>
+        </li>
+        <li><strong>[적용]</strong> 버튼 클릭 → 지출요구입력 화면에 <strong>마이너스(음수) 지출요구가 자동 생성</strong></li>
+        <li>생성된 마이너스 건을 확인 후 <strong>[저장]</strong></li>
+        <li><strong>[결재상신]</strong></li>
+      </ol><p class=""><img src="assets/step-08-616b0b2e9f.webp" class="erp-shot" alt="이미지" style="cursor: zoom-in;"></p><figure class=""><figcaption>그림. 지출요구 취소 입력 화면 설명(1)</figcaption></figure><figure class=""><img src="assets/step-08-0a6132ced2.webp" class="erp-shot" alt="이미지" style="cursor: zoom-in;"><figcaption>그림. 지출요구 취소 입력 화면 설명(2)</figcaption></figure><figure class=""><img src="assets/step-08-fa1ef6d507.webp" class="erp-shot" alt="이미지" style="cursor: zoom-in;"><figcaption>그림. 지출요구 취소 입력 화면 설명(3)</figcaption></figure><figure class=""><img src="assets/step-08-c01040f93d.webp" class="erp-shot" alt="이미지" style="cursor: zoom-in;"><figcaption>그림. 지출요구 취소 입력 화면 설명(4)</figcaption></figure><figure class=""><img src="assets/step-08-415fc1f92d.webp" class="erp-shot" alt="이미지" style="cursor: zoom-in;"><figcaption>그림. 지출요구 취소 입력 화면 설명(5)</figcaption></figure>
+
+      <div class="callout callout-tip">
+        <div class="callout-label"><span style="font-size: 0.88em; letter-spacing: 0.02em;">💡 마이너스가 자동 생성되는 원리</span></div>
+        [적용]을 클릭하면 ERP가 기존 지출요구 금액을 그대로 음수로 반전한 마이너스 지출요구를 자동 생성합니다.
+        금액을 직접 입력할 필요가 없습니다.
+      </div>
+
+      <h2 id="결재-완료-후">결재 완료 후 동작</h2>
+      <div class="callout">
+        <div class="callout-label">📌 결재 완료 → 고정 자동 해제 → 변경신청 가능</div>
+        <ul>
+          <li>마이너스 취소 결재가 진행 중일 때는 인건비정보 팝업에 마이너스 <strong>지출요구번호</strong>가 임시저장 상태로 입력됩니다.</li>
+          <li>마이너스 취소 결재가 <strong>완료</strong>되면 해당 인건비의 고정(잠금)이 <strong>자동으로 풀리고</strong> 수정이 가능해집니다.</li>
+          <li>이후 필요에 따라 <a href="step-05.html">5단계 변경신청</a>으로 참여연구원·인건비 정보 등을 변경합니다.</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-warn">
+        <div class="callout-label">⚠️ 고정(잠금) 상태는 정상입니다</div>
+        지출요구된 인건비는 <strong>자동으로 고정되어 있는 것이 정상</strong>입니다.
+        고정을 수동으로 풀 필요가 없으며, 본 마이너스 취소 결재가 완료되면 고정이 자동으로 해제됩니다.
+      </div>
+
+      <h2>⚠️ 자주 하는 실수</h2>
+      <div class="callout callout-danger">
+        <div class="callout-label">🚫</div>
+        <ol>
+          <li><strong>[지출완료건] 체크박스를 안 누름</strong> — 이 조회 조건 필터를 체크해야 지출완료 건들이 표에 나타납니다</li>
+          <li><strong>[적용] 버튼 누락</strong> — 행 선택만으로는 마이너스가 생성되지 않습니다. 반드시 [적용]을 눌러야 합니다</li>
+          <li><strong>월·사원명·지출요구번호 미확인</strong> — 잘못된 건을 취소하면 다시 마이너스 취소로 되돌려야 해 번거롭습니다</li>
+          <li><strong>고정 해제를 먼저 시도</strong> — 지출요구된 인건비의 고정은 정상 상태입니다. 마이너스 결재 완료 시 자동 해제됩니다</li>
+        </ol>
+      </div>
+
+
+    </main>
+  </div>
+  <div id="feedback-btn"></div>
+</div>
+<script src="assets/app.js"></script>
+<script>KTRGuide.init('step-08')</script>
+</body>
+</html>
