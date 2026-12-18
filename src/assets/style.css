@@ -429,16 +429,20 @@ figcaption { font-size: 0.8em; color: var(--text-2); text-align: center; margin-
 /* ══════════════════════════════════════════════════
    관리자 로그인 모달
 ══════════════════════════════════════════════════ */
-#admin-login-overlay {
+#admin-login-overlay, #admin-link-overlay {
   display: flex; position: fixed; inset: 0;
   background: rgba(0,0,0,0.55); z-index: 400;
   align-items: center; justify-content: center;
 }
-#admin-login-box {
+#admin-login-box, #admin-link-box {
   background: #fff; border-radius: 12px;
   padding: 32px 36px; width: 320px;
   box-shadow: 0 12px 48px rgba(0,0,0,0.3);
 }
+/* 하이퍼링크 창 — 주소가 길어 조금 넓게 */
+#admin-link-box { width: 400px; max-width: calc(100vw - 32px); }
+#admin-link-box .admin-link-text { color: var(--navy); word-break: break-all; }
+#admin-link-box select.admin-pw-field { padding: 8px 10px; font-size: 0.9em; background: #fff; cursor: pointer; }
 .admin-login-title {
   font-size: 1.1em; font-weight: 800;
   color: var(--navy); margin-bottom: 20px; text-align: center;
@@ -772,7 +776,7 @@ body.admin-active #content .admin-last-click::after {
 
 /* ── 인쇄 시 관리자 UI 숨김 ── */
 @media print {
-  #admin-toolbar, #admin-login-overlay,
+  #admin-toolbar, #admin-login-overlay, #admin-link-overlay,
   #admin-format-bar, #admin-insert-panel, #admin-block-del { display: none !important; }
 }
 

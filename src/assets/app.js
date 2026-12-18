@@ -1835,6 +1835,9 @@ window.AdminMode = (() => {
       <span class="fmt-sep"></span>
       <button data-cmd="removeFormat" title="서식 제거">✕서식</button>
       <span class="fmt-sep"></span>
+      <button data-link="edit"   title="링크 걸기·고치기 — 글자를 드래그해 선택하거나, 이미 있는 링크 글자 안을 클릭한 뒤 누르세요">🔗 링크</button>
+      <button data-link="remove" title="링크 풀기 — 링크 글자 안을 클릭한 뒤 누르세요">링크 해제</button>
+      <span class="fmt-sep"></span>
       <button data-tbl="addrow" title="커서가 있는 행 아래에 새 행 추가">＋행 추가</button>
       <button data-tbl="addcol" title="커서가 있는 열 오른쪽에 새 열 추가">＋열 추가</button>
       <button data-tbl="delrow" title="커서가 있는 행 삭제">－행 삭제</button>
@@ -1861,15 +1864,151 @@ window.AdminMode = (() => {
     });
 
     bar.addEventListener('mousedown', e => {
-      const btn = e.target.closest('[data-cmd],[data-blk],[data-tbl]');
+      const btn = e.target.closest('[data-cmd],[data-blk],[data-tbl],[data-link]');
       if (!btn) return;
       e.preventDefault(); // select/input은 해당 없으므로 버튼에만 적용
       if (btn.dataset.cmd) document.execCommand(btn.dataset.cmd, false, null);
       else if (btn.dataset.blk) document.execCommand('formatBlock', false, btn.dataset.blk);
       else if (btn.dataset.tbl) _tableAction(btn.dataset.tbl);
+      else if (btn.dataset.link) {
+        _savedRange = _saveRange();  // 링크 창을 여는 동안 선택 영역이 풀리므로 미리 보관
+        if (btn.dataset.link === 'edit') _openLinkModal(); else _removeLink();
+      }
     });
     document.body.appendChild(bar);
   }
+
+  /* ── 하이퍼링크 걸기·고치기·풀기 ── */
+  /* 웹가이드 페이지(step-03.html, faq.html#id 등)는 같은 화면에서, 외부 주소는 새 탭에서 연다 */
+  function _isInternalHref(href) { return /^([a-z가-힣\d\-_]+\.html)?(#.+)?$/i.test(href) && href !== ''; }
+
+  function _normalizeHref(v) {
+    v = (v || '').trim();
+    if (/^(https?:\/\/|mailto:|tel:)/i.test(v) || _isInternalHref(v)) return v;
+    if (/^(www\.)?[\w-]+(\.[\w-]+)+([\/?#]|$)/i.test(v)) return 'https://' + v;  // ktr.or.kr → https://ktr.or.kr
+    return null;
+  }
+
+  function _setLinkTarget(a) {
+    if (_isInternalHref(a.getAttribute('href') || '')) { a.removeAttribute('target'); a.removeAttribute('rel'); }
+    else { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); }
+  }
+
+  /* 선택 영역(또는 커서)이 들어 있는 본문 링크 */
+  function _linkAt(range) {
+    const c = document.getElementById('content');
+    if (!range || !c) return null;
+    let n = range.commonAncestorContainer;
+    if (n.nodeType === 3) n = n.parentNode;
+    const a = n.closest ? n.closest('a') : null;
+    return (a && c.contains(a)) ? a : null;
+  }
+
+  function _inContent(range) {
+    const c = document.getElementById('content');
+    return !!(range && c && c.contains(range.commonAncestorContainer));
+  }
+
+  function _openLinkModal() {
+    const range = _savedRange;
+    if (!_inContent(range)) { alert('링크를 걸 글자를 본문에서 먼저 드래그해 선택하세요.'); return; }
+    const a = _linkAt(range);
+    if (!a && range.collapsed) {
+      alert('링크를 걸 글자를 먼저 드래그해 선택하세요.\n이미 있는 링크를 고칠 때는 링크 글자 안을 클릭한 뒤 누르세요.');
+      return;
+    }
+    document.getElementById('admin-link-overlay')?.remove();
+    const ov = document.createElement('div');
+    ov.id = 'admin-link-overlay';
+    ov.innerHTML = `
+      <div id="admin-link-box">
+        <div class="admin-login-title">🔗 ${a ? '링크 고치기' : '링크 걸기'}</div>
+        <div class="admin-pw-note">선택한 글자: <b class="admin-link-text"></b></div>
+        <input class="admin-pw-field" id="admin-link-url" type="text" placeholder="주소 (예: https://… 또는 step-03.html)" autocomplete="off">
+        <select class="admin-pw-field" id="admin-link-page">
+          <option value="">— 또는 웹가이드 페이지로 연결 —</option>
+        </select>
+        <div class="admin-pw-note">외부 주소는 새 탭에서, 웹가이드 페이지는 같은 화면에서 열립니다.</div>
+        <div id="admin-pw-error"></div>
+        <div class="admin-login-btns">
+          <button class="admin-btn-confirm" onclick="AdminMode.applyLink()">${a ? '고치기' : '링크 걸기'}</button>
+          ${a ? '<button class="admin-btn-cancel" onclick="AdminMode.removeLinkFromModal()">링크 해제</button>' : ''}
+          <button class="admin-btn-cancel" onclick="AdminMode.closeLinkModal()">취소</button>
+        </div>
+      </div>`;
+    const text = (a ? a.textContent : range.toString()).replace(/\s+/g, ' ').trim();
+    ov.querySelector('.admin-link-text').textContent = text.length > 40 ? text.slice(0, 40) + '…' : text;
+    const sel = ov.querySelector('#admin-link-page');
+    NAV.filter(n => n.type === 'link').forEach(n => {
+      const o = document.createElement('option');
+      o.value = n.href;
+      o.textContent = (n.num ? n.num + '. ' : '') + n.label;
+      sel.appendChild(o);
+    });
+    const inp = ov.querySelector('#admin-link-url');
+    inp.value = a ? (a.getAttribute('href') || '') : '';
+    sel.addEventListener('change', () => { if (sel.value) inp.value = sel.value; });
+    ov.addEventListener('click', e => { if (e.target === ov) closeLinkModal(); });
+    ov.addEventListener('keydown', e => {
+      /* preventDefault 필수 — 창이 닫히며 본문으로 넘어간 Enter가 선택 글자를 줄바꿈으로 지운다 */
+      if (e.key === 'Escape') { e.preventDefault(); closeLinkModal(); }
+      if (e.key === 'Enter' && e.target === inp) { e.preventDefault(); applyLink(); }
+    });
+    document.body.appendChild(ov);
+    inp.focus();
+    inp.select();
+  }
+
+  function closeLinkModal() { document.getElementById('admin-link-overlay')?.remove(); }
+
+  /* 보관한 선택 영역을 본문에 되살린다 (execCommand는 본문에 포커스가 있어야 동작) */
+  function _restoreToContent(range) {
+    document.getElementById('content')?.focus({ preventScroll: true });
+    _restoreRange(range);
+  }
+
+  function applyLink() {
+    const inp = document.getElementById('admin-link-url');
+    const href = _normalizeHref(inp ? inp.value : '');
+    const err = document.getElementById('admin-pw-error');
+    if (!href) {
+      if (err) {
+        err.textContent = inp && inp.value.trim()
+          ? '주소 형식을 확인하세요. (예: https://www.ktr.or.kr, step-03.html)'
+          : '주소를 입력하세요.';
+        err.style.display = 'block';
+      }
+      inp?.focus();
+      return;
+    }
+    closeLinkModal();
+    const c = document.getElementById('content');
+    const a = _linkAt(_savedRange);
+    if (a) {
+      a.setAttribute('href', href);
+      _setLinkTarget(a);
+      return;
+    }
+    _restoreToContent(_savedRange);
+    document.execCommand('createLink', false, href);
+    /* 방금 만든 링크에 새 탭 여부 지정 */
+    const s = window.getSelection();
+    const r = s && s.rangeCount ? s.getRangeAt(0) : null;
+    c.querySelectorAll('a').forEach(x => {
+      if (x.getAttribute('href') === href && (!r || r.intersectsNode(x))) _setLinkTarget(x);
+    });
+  }
+
+  function _removeLink() {
+    const a = _linkAt(_savedRange);
+    if (!a) { alert('풀 링크의 글자 안을 클릭한 뒤 [링크 해제]를 누르세요.'); return; }
+    const r = document.createRange();
+    r.selectNodeContents(a);
+    _restoreToContent(r);
+    document.execCommand('unlink', false, null);
+  }
+
+  function removeLinkFromModal() { closeLinkModal(); _removeLink(); }
 
   /* selectionchange 없이 항상 표시 — 관리자 모드 진입 시 show 클래스 추가 */
   function _onSelection() { /* 더 이상 사용 안 함 (고정 툴바 방식으로 변경) */ }
@@ -2394,7 +2533,7 @@ window.AdminMode = (() => {
     }
   });
 
-  return { showLoginModal, closeLoginModal, tryLogin, showPasswordModal, requestResetCode, submitPassword, exit, save, reset, exportEdits, connectSourceFolder, openInsertPanel, initContent, reenterIfActive, beforeLeave, isSaving: () => _saving };
+  return { showLoginModal, closeLoginModal, tryLogin, showPasswordModal, requestResetCode, submitPassword, applyLink, closeLinkModal, removeLinkFromModal, exit, save, reset, exportEdits, connectSourceFolder, openInsertPanel, initContent, reenterIfActive, beforeLeave, isSaving: () => _saving };
 })();
 
 /* ══════════════════════════════════════════════════
